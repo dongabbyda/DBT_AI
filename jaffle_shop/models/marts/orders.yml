@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: customers_without_orders
+    description: One row per customer who has never placed an order.
+    columns:
+      - name: customer_id
+        description: Primary key of the customer.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: first_name
+        description: First name of the customer.
+
+      - name: last_name
+        description: Last name of the customer.
+
+  - name: orders
+    description: One row per order, enriched with the customer who placed it.
+    columns:
+      - name: order_id
+        description: Primary key of the order.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: Foreign key to the customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: id
+
+      - name: first_name
+        description: First name of the customer who placed the order.
+
+      - name: last_name
+        description: Last name of the customer who placed the order.
+
+      - name: order_date
+        description: Date the order was placed.
+
+      - name: order_status
+        description: Current status of the order.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'placed', 'return_pending', 'returned', 'shipped']
